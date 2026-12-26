@@ -1,0 +1,75 @@
+{
+  "terraform": {
+    "required_providers": {
+      "azurerm": {
+        "source": "hashicorp/azurerm",
+        "version": "~> 4.0"
+      }
+    }
+  },
+  "variable": {
+    "resource_group_name": {
+      "type": "string"
+    },
+    "location": {
+      "type": "string"
+    },
+    "network_ids": {
+      "type": "map(string)"
+    }
+  },
+  "resource": {
+    "azurerm_route_table": {
+      "rt_spoke_dev": {
+        "resource_group_name": "${var.resource_group_name}",
+        "location": "${var.location}",
+        "name": "rt-spoke-dev",
+        "bgp_route_propagation_enabled": false
+      },
+      "rt_spoke_prod": {
+        "resource_group_name": "${var.resource_group_name}",
+        "location": "${var.location}",
+        "name": "rt-spoke-prod",
+        "bgp_route_propagation_enabled": false
+      }
+    },
+    "azurerm_route": {
+      "route_to_prod_via_nva": {
+        "resource_group_name": "${var.resource_group_name}",
+        "name": "route-to-prod-via-nva",
+        "route_table_name": "${azurerm_route_table.rt_spoke_dev.name}",
+        "address_prefix": "10.110.0.0/16",
+        "next_hop_type": "VirtualAppliance",
+        "next_hop_in_ip_address": "10.100.0.4"
+      },
+      "route_to_dev_via_nva": {
+        "resource_group_name": "${var.resource_group_name}",
+        "name": "route-to-dev-via-nva",
+        "route_table_name": "${azurerm_route_table.rt_spoke_prod.name}",
+        "address_prefix": "10.120.0.0/16",
+        "next_hop_type": "VirtualAppliance",
+        "next_hop_in_ip_address": "10.100.0.4"
+      }
+    },
+    "azurerm_subnet_route_table_association": {
+      "rt_spoke_dev": {
+        "subnet_id": "${var.network_ids[\"snet_dev\"]}",
+        "route_table_id": "${azurerm_route_table.rt_spoke_dev.id}"
+      },
+      "rt_spoke_prod": {
+        "subnet_id": "${var.network_ids[\"snet_prod\"]}",
+        "route_table_id": "${azurerm_route_table.rt_spoke_prod.id}"
+      }
+    }
+  },
+  "output": {
+    "ids": {
+      "value": {
+        "rt_spoke_dev": "${azurerm_subnet_route_table_association.rt_spoke_dev.id}",
+        "route_to_prod_via_nva": "${azurerm_route.route_to_prod_via_nva.id}",
+        "rt_spoke_prod": "${azurerm_subnet_route_table_association.rt_spoke_prod.id}",
+        "route_to_dev_via_nva": "${azurerm_route.route_to_dev_via_nva.id}"
+      }
+    }
+  }
+}

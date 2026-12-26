@@ -1,0 +1,312 @@
+{
+    "terraform":  {
+                      "required_providers":  {
+                                                 "azurerm":  {
+                                                                 "source":  "hashicorp/azurerm",
+                                                                 "version":  "~\u003e 4.0"
+                                                             }
+                                             }
+                  },
+    "variable":  {
+                     "resource_group_name":  {
+                                                 "type":  "string"
+                                             },
+                     "location":  {
+                                      "type":  "string"
+                                  },
+                     "network_ids":  {
+                                         "type":  "map(string)"
+                                     }
+                 },
+    "resource":  {
+                     "azurerm_network_security_group":  {
+                                                            "nsg_hub_nva":  {
+                                                                                "resource_group_name":  "${var.resource_group_name}",
+                                                                                "location":  "${var.location}",
+                                                                                "name":  "nsg-hub-nva",
+                                                                                "security_rule":  [
+                                                                                                      {
+                                                                                                          "name":  "Allow-Prod-Traffic",
+                                                                                                          "priority":  100,
+                                                                                                          "direction":  "Inbound",
+                                                                                                          "access":  "Allow",
+                                                                                                          "protocol":  "*",
+                                                                                                          "source_port_range":  "*",
+                                                                                                          "destination_port_range":  "*",
+                                                                                                          "source_address_prefix":  "10.110.0.0/24",
+                                                                                                          "destination_address_prefix":  "*",
+                                                                                                          "description":  "",
+                                                                                                          "destination_address_prefixes":  [
+
+                                                                                                                                           ],
+                                                                                                          "destination_application_security_group_ids":  [
+
+                                                                                                                                                         ],
+                                                                                                          "destination_port_ranges":  [
+
+                                                                                                                                      ],
+                                                                                                          "source_address_prefixes":  [
+
+                                                                                                                                      ],
+                                                                                                          "source_application_security_group_ids":  [
+
+                                                                                                                                                    ],
+                                                                                                          "source_port_ranges":  [
+
+                                                                                                                                 ]
+                                                                                                      },
+                                                                                                      {
+                                                                                                          "name":  "Allow-Dev-Traffic",
+                                                                                                          "priority":  110,
+                                                                                                          "direction":  "Inbound",
+                                                                                                          "access":  "Allow",
+                                                                                                          "protocol":  "*",
+                                                                                                          "source_port_range":  "*",
+                                                                                                          "destination_port_range":  "*",
+                                                                                                          "source_address_prefix":  "10.120.0.0/24",
+                                                                                                          "destination_address_prefix":  "*",
+                                                                                                          "description":  "",
+                                                                                                          "destination_address_prefixes":  [
+
+                                                                                                                                           ],
+                                                                                                          "destination_application_security_group_ids":  [
+
+                                                                                                                                                         ],
+                                                                                                          "destination_port_ranges":  [
+
+                                                                                                                                      ],
+                                                                                                          "source_address_prefixes":  [
+
+                                                                                                                                      ],
+                                                                                                          "source_application_security_group_ids":  [
+
+                                                                                                                                                    ],
+                                                                                                          "source_port_ranges":  [
+
+                                                                                                                                 ]
+                                                                                                      },
+                                                                                                      {
+                                                                                                          "name":  "Deny-Other-Inbound",
+                                                                                                          "priority":  200,
+                                                                                                          "direction":  "Inbound",
+                                                                                                          "access":  "Deny",
+                                                                                                          "protocol":  "*",
+                                                                                                          "source_port_range":  "*",
+                                                                                                          "destination_port_range":  "*",
+                                                                                                          "source_address_prefix":  "*",
+                                                                                                          "destination_address_prefix":  "*",
+                                                                                                          "description":  "",
+                                                                                                          "destination_address_prefixes":  [
+
+                                                                                                                                           ],
+                                                                                                          "destination_application_security_group_ids":  [
+
+                                                                                                                                                         ],
+                                                                                                          "destination_port_ranges":  [
+
+                                                                                                                                      ],
+                                                                                                          "source_address_prefixes":  [
+
+                                                                                                                                      ],
+                                                                                                          "source_application_security_group_ids":  [
+
+                                                                                                                                                    ],
+                                                                                                          "source_port_ranges":  [
+
+                                                                                                                                 ]
+                                                                                                      }
+                                                                                                  ]
+                                                                            },
+                                                            "nsg_spoke_dev":  {
+                                                                                  "resource_group_name":  "${var.resource_group_name}",
+                                                                                  "location":  "${var.location}",
+                                                                                  "name":  "nsg-spoke-dev",
+                                                                                  "security_rule":  [
+                                                                                                        {
+                                                                                                            "name":  "Deny-Other-Inbound",
+                                                                                                            "priority":  200,
+                                                                                                            "direction":  "Inbound",
+                                                                                                            "access":  "Deny",
+                                                                                                            "protocol":  "*",
+                                                                                                            "source_port_range":  "*",
+                                                                                                            "destination_port_range":  "*",
+                                                                                                            "source_address_prefix":  "*",
+                                                                                                            "destination_address_prefix":  "*",
+                                                                                                            "description":  "",
+                                                                                                            "destination_address_prefixes":  [
+
+                                                                                                                                             ],
+                                                                                                            "destination_application_security_group_ids":  [
+
+                                                                                                                                                           ],
+                                                                                                            "destination_port_ranges":  [
+
+                                                                                                                                        ],
+                                                                                                            "source_address_prefixes":  [
+
+                                                                                                                                        ],
+                                                                                                            "source_application_security_group_ids":  [
+
+                                                                                                                                                      ],
+                                                                                                            "source_port_ranges":  [
+
+                                                                                                                                   ]
+                                                                                                        },
+                                                                                                        {
+                                                                                                            "name":  "Allow-Hub-API",
+                                                                                                            "priority":  100,
+                                                                                                            "direction":  "Inbound",
+                                                                                                            "access":  "Allow",
+                                                                                                            "protocol":  "Tcp",
+                                                                                                            "source_port_range":  "*",
+                                                                                                            "destination_port_range":  "8080",
+                                                                                                            "source_address_prefix":  "10.100.0.0/24",
+                                                                                                            "destination_address_prefix":  "*",
+                                                                                                            "description":  "",
+                                                                                                            "destination_address_prefixes":  [
+
+                                                                                                                                             ],
+                                                                                                            "destination_application_security_group_ids":  [
+
+                                                                                                                                                           ],
+                                                                                                            "destination_port_ranges":  [
+
+                                                                                                                                        ],
+                                                                                                            "source_address_prefixes":  [
+
+                                                                                                                                        ],
+                                                                                                            "source_application_security_group_ids":  [
+
+                                                                                                                                                      ],
+                                                                                                            "source_port_ranges":  [
+
+                                                                                                                                   ]
+                                                                                                        }
+                                                                                                    ]
+                                                                              },
+                                                            "nsg_spoke_prod":  {
+                                                                                   "resource_group_name":  "${var.resource_group_name}",
+                                                                                   "location":  "${var.location}",
+                                                                                   "name":  "nsg-spoke-prod",
+                                                                                   "security_rule":  [
+                                                                                                         {
+                                                                                                             "name":  "Allow-Hub-API",
+                                                                                                             "priority":  100,
+                                                                                                             "direction":  "Inbound",
+                                                                                                             "access":  "Allow",
+                                                                                                             "protocol":  "Tcp",
+                                                                                                             "source_port_range":  "*",
+                                                                                                             "destination_port_range":  "8080",
+                                                                                                             "source_address_prefix":  "10.100.0.0/24",
+                                                                                                             "destination_address_prefix":  "*",
+                                                                                                             "description":  "",
+                                                                                                             "destination_address_prefixes":  [
+
+                                                                                                                                              ],
+                                                                                                             "destination_application_security_group_ids":  [
+
+                                                                                                                                                            ],
+                                                                                                             "destination_port_ranges":  [
+
+                                                                                                                                         ],
+                                                                                                             "source_address_prefixes":  [
+
+                                                                                                                                         ],
+                                                                                                             "source_application_security_group_ids":  [
+
+                                                                                                                                                       ],
+                                                                                                             "source_port_ranges":  [
+
+                                                                                                                                    ]
+                                                                                                         },
+                                                                                                         {
+                                                                                                             "name":  "Allow-Dev-API",
+                                                                                                             "priority":  110,
+                                                                                                             "direction":  "Inbound",
+                                                                                                             "access":  "Allow",
+                                                                                                             "protocol":  "Tcp",
+                                                                                                             "source_port_range":  "*",
+                                                                                                             "destination_port_range":  "8080",
+                                                                                                             "source_address_prefix":  "10.120.0.0/24",
+                                                                                                             "destination_address_prefix":  "*",
+                                                                                                             "description":  "",
+                                                                                                             "destination_address_prefixes":  [
+
+                                                                                                                                              ],
+                                                                                                             "destination_application_security_group_ids":  [
+
+                                                                                                                                                            ],
+                                                                                                             "destination_port_ranges":  [
+
+                                                                                                                                         ],
+                                                                                                             "source_address_prefixes":  [
+
+                                                                                                                                         ],
+                                                                                                             "source_application_security_group_ids":  [
+
+                                                                                                                                                       ],
+                                                                                                             "source_port_ranges":  [
+
+                                                                                                                                    ]
+                                                                                                         },
+                                                                                                         {
+                                                                                                             "name":  "Deny-Other-Inbound",
+                                                                                                             "priority":  200,
+                                                                                                             "direction":  "Inbound",
+                                                                                                             "access":  "Deny",
+                                                                                                             "protocol":  "*",
+                                                                                                             "source_port_range":  "*",
+                                                                                                             "destination_port_range":  "*",
+                                                                                                             "source_address_prefix":  "*",
+                                                                                                             "destination_address_prefix":  "*",
+                                                                                                             "description":  "",
+                                                                                                             "destination_address_prefixes":  [
+
+                                                                                                                                              ],
+                                                                                                             "destination_application_security_group_ids":  [
+
+                                                                                                                                                            ],
+                                                                                                             "destination_port_ranges":  [
+
+                                                                                                                                         ],
+                                                                                                             "source_address_prefixes":  [
+
+                                                                                                                                         ],
+                                                                                                             "source_application_security_group_ids":  [
+
+                                                                                                                                                       ],
+                                                                                                             "source_port_ranges":  [
+
+                                                                                                                                    ]
+                                                                                                         }
+                                                                                                     ]
+                                                                               }
+                                                        },
+                     "azurerm_subnet_network_security_group_association":  {
+                                                                               "snet_nva":  {
+                                                                                                "subnet_id":  "${var.network_ids[\"snet_nva\"]}",
+                                                                                                "network_security_group_id":  "${azurerm_network_security_group.nsg_hub_nva.id}"
+                                                                                            },
+                                                                               "snet_dev":  {
+                                                                                                "subnet_id":  "${var.network_ids[\"snet_dev\"]}",
+                                                                                                "network_security_group_id":  "${azurerm_network_security_group.nsg_spoke_dev.id}"
+                                                                                            },
+                                                                               "snet_prod":  {
+                                                                                                 "subnet_id":  "${var.network_ids[\"snet_prod\"]}",
+                                                                                                 "network_security_group_id":  "${azurerm_network_security_group.nsg_spoke_prod.id}"
+                                                                                             }
+                                                                           }
+                 },
+    "output":  {
+                   "ids":  {
+                               "value":  {
+                                             "nsg_hub_nva":  "${azurerm_network_security_group.nsg_hub_nva.id}",
+                                             "nsg_spoke_dev":  "${azurerm_network_security_group.nsg_spoke_dev.id}",
+                                             "nsg_spoke_prod":  "${azurerm_network_security_group.nsg_spoke_prod.id}",
+                                             "snet_nva":  "${azurerm_subnet_network_security_group_association.snet_nva.id}",
+                                             "snet_dev":  "${azurerm_subnet_network_security_group_association.snet_dev.id}",
+                                             "snet_prod":  "${azurerm_subnet_network_security_group_association.snet_prod.id}"
+                                         }
+                           }
+               }
+}

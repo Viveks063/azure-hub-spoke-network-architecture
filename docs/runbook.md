@@ -1,0 +1,2 @@
+# Runbook
+After approved import, run scripts/configure-nva.sh on hub NVA only and scripts/configure-prod-api.sh on production VM only via Azure Run Command. Expect temporary interruption. Verify forwarding=1, service active, FORWARD DROP, HTTP success from dev and TCP 5432 timeout; repeat after actual reboot. Check effective routes and next hop. Cleanup only after documentation and explicit approval; inspect all subscription resources for orphan disks and public IPs.

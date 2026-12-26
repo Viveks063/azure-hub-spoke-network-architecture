@@ -1,0 +1,2 @@
+# Limitations
+Single NVA, no HA or DR, local Terraform state, no independent monitoring. Actual reboot evidence inconclusive (unchanged boot timestamp). Terraform provider validation, import, zero drift and fresh deployment not yet tested. Guest scripts not executed. NVA Premium_LRS disk and spoke Trusted Launch settings preserved from inventory. DNS zone and RG inferred from supplied resource IDs and CLI output.

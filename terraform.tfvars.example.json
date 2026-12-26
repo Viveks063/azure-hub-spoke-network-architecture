@@ -1,0 +1,10 @@
+{
+  "subscription_id": "YOUR_SUBSCRIPTION_ID",
+  "resource_group_name": "rg-hub-spoke-lab",
+  "location": "indiasouthcentral",
+  "ssh_public_keys": {
+    "vm-hub-nva": "YOUR_SSH_PUBLIC_KEY",
+    "vm-spoke-dev": "YOUR_SSH_PUBLIC_KEY",
+    "vm-spoke-prod": "YOUR_SSH_PUBLIC_KEY"
+  }
+}

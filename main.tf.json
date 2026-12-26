@@ -1,0 +1,79 @@
+{
+  "terraform": {
+    "required_providers": {
+      "azurerm": {
+        "source": "hashicorp/azurerm",
+        "version": "~> 4.0"
+      }
+    },
+    "required_version": ">= 1.10.0"
+  },
+  "provider": {
+    "azurerm": {
+      "features": {},
+      "subscription_id": "${var.subscription_id}",
+      "resource_provider_registrations": "none"
+    }
+  },
+  "variable": {
+    "resource_group_name": {
+      "type": "string"
+    },
+    "location": {
+      "type": "string"
+    },
+    "subscription_id": {
+      "type": "string"
+    },
+    "ssh_public_keys": {
+      "type": "map(string)"
+    }
+  },
+  "resource": {
+    "azurerm_resource_group": {
+      "lab": {
+        "name": "${var.resource_group_name}",
+        "location": "${var.location}",
+        "lifecycle": {
+          "prevent_destroy": true
+        }
+      }
+    }
+  },
+  "module": {
+    "network": {
+      "source": "./modules/network",
+      "resource_group_name": "${azurerm_resource_group.lab.name}",
+      "location": "${azurerm_resource_group.lab.location}"
+    },
+    "security": {
+      "source": "./modules/security",
+      "resource_group_name": "${azurerm_resource_group.lab.name}",
+      "location": "${azurerm_resource_group.lab.location}",
+      "network_ids": "${module.network.ids}"
+    },
+    "routing": {
+      "source": "./modules/routing",
+      "resource_group_name": "${azurerm_resource_group.lab.name}",
+      "location": "${azurerm_resource_group.lab.location}",
+      "network_ids": "${module.network.ids}"
+    },
+    "compute": {
+      "source": "./modules/compute",
+      "resource_group_name": "${azurerm_resource_group.lab.name}",
+      "location": "${azurerm_resource_group.lab.location}",
+      "network_ids": "${module.network.ids}",
+      "ssh_public_keys": "${var.ssh_public_keys}",
+      "depends_on": [
+        "module.security",
+        "module.routing"
+      ]
+    },
+    "dns": {
+      "source": "./modules/dns",
+      "resource_group_name": "${azurerm_resource_group.lab.name}",
+      "location": "${azurerm_resource_group.lab.location}",
+      "network_ids": "${module.network.ids}"
+    }
+  }
+}

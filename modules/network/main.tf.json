@@ -1,0 +1,151 @@
+{
+  "terraform": {
+    "required_providers": {
+      "azurerm": {
+        "source": "hashicorp/azurerm",
+        "version": "~> 4.0"
+      }
+    }
+  },
+  "variable": {
+    "resource_group_name": {
+      "type": "string"
+    },
+    "location": {
+      "type": "string"
+    }
+  },
+  "resource": {
+    "azurerm_virtual_network": {
+      "vnet_hub": {
+        "resource_group_name": "${var.resource_group_name}",
+        "location": "${var.location}",
+        "name": "vnet-hub",
+        "address_space": [
+          "10.100.0.0/16"
+        ]
+      },
+      "vnet_spoke_dev": {
+        "resource_group_name": "${var.resource_group_name}",
+        "location": "${var.location}",
+        "name": "vnet-spoke-dev",
+        "address_space": [
+          "10.120.0.0/16"
+        ]
+      },
+      "vnet_spoke_prod": {
+        "resource_group_name": "${var.resource_group_name}",
+        "location": "${var.location}",
+        "name": "vnet-spoke-prod",
+        "address_space": [
+          "10.110.0.0/16"
+        ]
+      }
+    },
+    "azurerm_subnet": {
+      "snet_shared": {
+        "resource_group_name": "${var.resource_group_name}",
+        "name": "snet-shared",
+        "virtual_network_name": "${azurerm_virtual_network.vnet_hub.name}",
+        "address_prefixes": [
+          "10.100.1.0/24"
+        ],
+        "default_outbound_access_enabled": false,
+        "private_endpoint_network_policies": "Disabled",
+        "private_link_service_network_policies_enabled": true
+      },
+      "snet_nva": {
+        "resource_group_name": "${var.resource_group_name}",
+        "name": "snet-nva",
+        "virtual_network_name": "${azurerm_virtual_network.vnet_hub.name}",
+        "address_prefixes": [
+          "10.100.0.0/24"
+        ],
+        "default_outbound_access_enabled": false,
+        "private_endpoint_network_policies": "Disabled",
+        "private_link_service_network_policies_enabled": true
+      },
+      "snet_dev": {
+        "resource_group_name": "${var.resource_group_name}",
+        "name": "snet-dev",
+        "virtual_network_name": "${azurerm_virtual_network.vnet_spoke_dev.name}",
+        "address_prefixes": [
+          "10.120.0.0/24"
+        ],
+        "default_outbound_access_enabled": false,
+        "private_endpoint_network_policies": "Disabled",
+        "private_link_service_network_policies_enabled": true
+      },
+      "snet_prod": {
+        "resource_group_name": "${var.resource_group_name}",
+        "name": "snet-prod",
+        "virtual_network_name": "${azurerm_virtual_network.vnet_spoke_prod.name}",
+        "address_prefixes": [
+          "10.110.0.0/24"
+        ],
+        "default_outbound_access_enabled": false,
+        "private_endpoint_network_policies": "Disabled",
+        "private_link_service_network_policies_enabled": true
+      }
+    },
+    "azurerm_virtual_network_peering": {
+      "hub_to_prod": {
+        "resource_group_name": "${var.resource_group_name}",
+        "name": "hub-to-prod",
+        "virtual_network_name": "${azurerm_virtual_network.vnet_hub.name}",
+        "remote_virtual_network_id": "${azurerm_virtual_network.vnet_spoke_prod.id}",
+        "allow_forwarded_traffic": true,
+        "allow_virtual_network_access": true,
+        "allow_gateway_transit": false,
+        "use_remote_gateways": false
+      },
+      "hub_to_dev": {
+        "resource_group_name": "${var.resource_group_name}",
+        "name": "hub-to-dev",
+        "virtual_network_name": "${azurerm_virtual_network.vnet_hub.name}",
+        "remote_virtual_network_id": "${azurerm_virtual_network.vnet_spoke_dev.id}",
+        "allow_forwarded_traffic": true,
+        "allow_virtual_network_access": true,
+        "allow_gateway_transit": false,
+        "use_remote_gateways": false
+      },
+      "dev_to_hub": {
+        "resource_group_name": "${var.resource_group_name}",
+        "name": "dev-to-hub",
+        "virtual_network_name": "${azurerm_virtual_network.vnet_spoke_dev.name}",
+        "remote_virtual_network_id": "${azurerm_virtual_network.vnet_hub.id}",
+        "allow_forwarded_traffic": true,
+        "allow_virtual_network_access": true,
+        "allow_gateway_transit": false,
+        "use_remote_gateways": false
+      },
+      "prod_to_hub": {
+        "resource_group_name": "${var.resource_group_name}",
+        "name": "prod-to-hub",
+        "virtual_network_name": "${azurerm_virtual_network.vnet_spoke_prod.name}",
+        "remote_virtual_network_id": "${azurerm_virtual_network.vnet_hub.id}",
+        "allow_forwarded_traffic": true,
+        "allow_virtual_network_access": true,
+        "allow_gateway_transit": false,
+        "use_remote_gateways": false
+      }
+    }
+  },
+  "output": {
+    "ids": {
+      "value": {
+        "vnet_hub": "${azurerm_virtual_network.vnet_hub.id}",
+        "snet_shared": "${azurerm_subnet.snet_shared.id}",
+        "snet_nva": "${azurerm_subnet.snet_nva.id}",
+        "vnet_spoke_dev": "${azurerm_virtual_network.vnet_spoke_dev.id}",
+        "snet_dev": "${azurerm_subnet.snet_dev.id}",
+        "vnet_spoke_prod": "${azurerm_virtual_network.vnet_spoke_prod.id}",
+        "snet_prod": "${azurerm_subnet.snet_prod.id}",
+        "hub_to_prod": "${azurerm_virtual_network_peering.hub_to_prod.id}",
+        "hub_to_dev": "${azurerm_virtual_network_peering.hub_to_dev.id}",
+        "dev_to_hub": "${azurerm_virtual_network_peering.dev_to_hub.id}",
+        "prod_to_hub": "${azurerm_virtual_network_peering.prod_to_hub.id}"
+      }
+    }
+  }
+}

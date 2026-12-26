@@ -1,0 +1,66 @@
+{
+  "terraform": {
+    "required_providers": {
+      "azurerm": {
+        "source": "hashicorp/azurerm",
+        "version": "~> 4.0"
+      }
+    }
+  },
+  "variable": {
+    "resource_group_name": {
+      "type": "string"
+    },
+    "location": {
+      "type": "string"
+    },
+    "network_ids": {
+      "type": "map(string)"
+    }
+  },
+  "resource": {
+    "azurerm_private_dns_zone": {
+      "zone": {
+        "name": "prod.enterprise.internal",
+        "resource_group_name": "${var.resource_group_name}"
+      }
+    },
+    "azurerm_private_dns_zone_virtual_network_link": {
+      "link_dev": {
+        "name": "link-dev",
+        "resource_group_name": "${var.resource_group_name}",
+        "private_dns_zone_name": "${azurerm_private_dns_zone.zone.name}",
+        "virtual_network_id": "${var.network_ids[\"vnet_spoke_dev\"]}",
+        "registration_enabled": false
+      },
+      "link_prod": {
+        "name": "link-prod",
+        "resource_group_name": "${var.resource_group_name}",
+        "private_dns_zone_name": "${azurerm_private_dns_zone.zone.name}",
+        "virtual_network_id": "${var.network_ids[\"vnet_spoke_prod\"]}",
+        "registration_enabled": false
+      }
+    },
+    "azurerm_private_dns_a_record": {
+      "api": {
+        "name": "api",
+        "resource_group_name": "${var.resource_group_name}",
+        "zone_name": "${azurerm_private_dns_zone.zone.name}",
+        "ttl": 60,
+        "records": [
+          "10.110.0.4"
+        ]
+      }
+    }
+  },
+  "output": {
+    "ids": {
+      "value": {
+        "zone": "${azurerm_private_dns_zone.zone.id}",
+        "link_dev": "${azurerm_private_dns_zone_virtual_network_link.link_dev.id}",
+        "link_prod": "${azurerm_private_dns_zone_virtual_network_link.link_prod.id}",
+        "api": "${azurerm_private_dns_a_record.api.id}"
+      }
+    }
+  }
+}
